@@ -1,0 +1,23 @@
+test_event_payload:
+  title: 'Festiwal Muzyki Klasycznej'
+  startDate: '2025-10-15T16:00:00+02:00'
+  endDate: '2025-10-15T21:00:00+02:00'
+  location:
+    street: 'Plac Teatralny 1'
+    city: 'Warszawa'
+    postalCode: '00-077'
+    country: 'Polska'
+  status: 'active'
+  description: 'Wyjątkowy wieczór z muzyką klasyczną w wykonaniu najlepszych artystów'
+
+expected_single_event:
+  title: 'Festiwal Muzyki Klasycznej'
+  startDate: '2025-10-15T16:00:00+00:00'
+  endDate: '2025-10-15T21:00:00+00:00'
+  location:
+    street: 'Plac Teatralny 1'
+    city: 'Warszawa'
+    postalCode: '00-077'
+    country: 'Polska'
+  status: 'active'
+  description: 'Wyjątkowy wieczór z muzyką klasyczną w wykonaniu najlepszych artystów'
