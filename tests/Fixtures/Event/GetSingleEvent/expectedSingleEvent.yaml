@@ -1,0 +1,17 @@
+App\Domain\Event\Entity\Event:
+  expected_event:
+    __construct: 
+      - 'Pojedynczy Event Test'
+      - '<(new DateTimeImmutable("+5 days"))>'
+      - '<(new DateTimeImmutable("+5 days +3 hours"))>'
+      - '@expected_event_location'
+      - '<(App\Domain\Event\Enum\EventStatus::PLANNED)>'
+      - 'Testowy opis pojedynczego eventu'
+
+App\Domain\Event\Entity\EventLocation:
+  expected_event_location:
+    __construct:
+      - 'ul. Pojedyncza 15'
+      - 'Wrocław'
+      - '50-001'
+      - 'Polska'

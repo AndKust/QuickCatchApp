@@ -7,6 +7,7 @@ namespace App\Tests;
 use ApiPlatform\Symfony\Bundle\Test\ApiTestCase;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use Nelmio\Alice\Loader\NativeLoader;
 
 abstract class BaseApiTestCase extends ApiTestCase
 {
@@ -26,6 +27,25 @@ abstract class BaseApiTestCase extends ApiTestCase
             $schemaTool->createSchema($metadata);
         }
     }
+
+    protected function loadYamlFixture(string $fixturePath): array
+    {
+        $loader = new NativeLoader();
+        $objectSet = $loader->loadFile(__DIR__ . $fixturePath);
+
+        return $objectSet->getObjects();
+    }
+
+    protected function loadJsonFixture(string $fixturePath): string
+    {
+        return file_get_contents(__DIR__ . $fixturePath);
+    }
+
+    public function updateDataInJson(string $jsonContent, $data): string
+    {
+        return str_replace(array_keys($data), array_values($data), $jsonContent);
+    }
+
 
     protected function tearDown(): void
     {

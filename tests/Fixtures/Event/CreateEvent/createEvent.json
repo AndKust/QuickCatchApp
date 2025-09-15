@@ -1,0 +1,13 @@
+{
+  "title": "Koncert Jazzowy",
+  "startDate": "{{startDate}}",
+  "endDate": "{{endDate}}",
+  "location": {
+    "street": "ul. Muzyczna 5",
+    "city": "Warszawa",
+    "postalCode": "00-123",
+    "country": "Polska"
+  },
+  "status": "planned",
+  "description": "Testowy opis"
+}

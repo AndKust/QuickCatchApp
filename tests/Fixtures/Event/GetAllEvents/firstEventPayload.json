@@ -1,0 +1,13 @@
+{
+  "title": "Pierwszy Event",
+  "startDate": "{{startDate1}}",
+  "endDate": "{{endDate1}}",
+  "location": {
+    "street": "ul. Testowa 10",
+    "city": "Kraków",
+    "postalCode": "30-001",
+    "country": "Polska"
+  },
+  "status": "planned",
+  "description": "Opis pierwszego eventu"
+}

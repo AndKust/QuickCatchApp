@@ -1,0 +1,13 @@
+{
+  "title": "Pojedynczy Event Test",
+  "startDate": "{{startDateSingle}}",
+  "endDate": "{{endDateSingle}}",
+  "location": {
+    "street": "ul. Pojedyncza 15",
+    "city": "Wrocław",
+    "postalCode": "50-001",
+    "country": "Polska"
+  },
+  "status": "planned",
+  "description": "Testowy opis pojedynczego eventu"
+}
