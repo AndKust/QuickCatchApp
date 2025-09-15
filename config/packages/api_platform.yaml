@@ -1,7 +1,15 @@
 api_platform:
     title: Hello API Platform
     version: 1.0.0
+    enable_swagger: true
+    enable_swagger_ui: true
+    resource_class_directories:
+        - '%kernel.project_dir%/src/Domain/Event/Entity'
     defaults:
         stateless: true
         cache_headers:
             vary: ['Content-Type', 'Authorization', 'Origin']
+    formats:
+        jsonld: [ 'application/ld+json' ]
+        json: [ 'application/json' ]
+#        html: [ 'text/html' ]

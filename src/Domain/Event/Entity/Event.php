@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Event\Entity;
+
+use ApiPlatform\Metadata\ApiProperty;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use App\Domain\Common\UuidTrait;
+use App\Domain\Event\DTO\CreateEventInput;
+use App\Domain\Event\Enum\EventStatus;
+use App\Domain\Event\ValueObject\EventId;
+use App\UI\Api\State\CreateEventProcessor;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+
+#[ApiResource(
+    operations: [
+        new Get(),
+        new Get(uriTemplate: '/events/{uuid}'),
+        new GetCollection(uriTemplate: '/events'),
+        new Post(
+            uriTemplate: '/events',
+            input: CreateEventInput::class,
+            processor: CreateEventProcessor::class
+        )
+    ],
+    normalizationContext: ['groups' => ['event:read']],
+//    denormalizationContext: ['groups' => ['event:write']]
+)]
+#[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
+final class Event
+{
+    use UuidTrait;
+//    private ArrayCollection $ticketTypes;
+
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
+    #[ApiProperty(identifier: false)]
+    #[Groups(['event:read'])]
+    private ?int $id;
+
+    #[ORM\Column(type: 'string', length: 100)]
+//    #[Groups(['event:read', 'event:write'])]
+    #[Groups(['event:read'])]
+    private readonly string $title;
+
+    #[ORM\Column(type: 'datetime_immutable')]
+    #[Groups(['event:read'])]
+    private readonly \DateTimeImmutable $startDate;
+
+    #[ORM\Column(type: 'datetime_immutable')]
+    #[Groups(['event:read'])]
+    private readonly \DateTimeImmutable $endDate;
+
+    #[ORM\Embedded(class: EventLocation::class)]
+    #[Groups(['event:read'])]
+    private readonly EventLocation $location;
+
+    #[ORM\Column(enumType: EventStatus::class)]
+    #[Groups(['event:read'])]
+    private readonly EventStatus $status;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Groups(['event:read'])]
+    private readonly ?string $description;
+
+
+    public function __construct($title, $startDate, $endDate, EventLocation $location, EventStatus $status, ?string $description)
+    {
+        $this->title = $title;
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
+        $this->location = $location;
+        $this->status = $status;
+        $this->description = $description;
+    }
+
+    /**
+     * @return int
+     */
+    public function getId(): int
+    {
+        return $this->id;
+    }
+
+    public function getTitle(): string
+    {
+        return $this->title;
+    }
+
+    public function getStartDate(): \DateTimeImmutable
+    {
+        return $this->startDate;
+    }
+
+    public function getEndDate(): \DateTimeImmutable
+    {
+        return $this->endDate;
+    }
+
+    public function getLocation(): EventLocation
+    {
+        return $this->location;
+    }
+
+    public function getStatus(): EventStatus
+    {
+        return $this->status;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+}

@@ -1,0 +1,17 @@
+App\Domain\Event\Entity\Event:
+  event:
+    __construct: 
+      - 'Koncert Jazzowy'
+      - '<(new DateTimeImmutable("+3 days"))>'
+      - '<(new DateTimeImmutable("+3 days +5 hours"))>'
+      - '@event_location'
+      - '<(App\Domain\Event\Enum\EventStatus::PLANNED)>'
+      - 'Testowy opis'
+
+App\Domain\Event\Entity\EventLocation:
+  event_location:
+    __construct:
+      - 'ul. Muzyczna 5'
+      - 'Warszawa'
+      - '00-123'
+      - 'Polska'

@@ -1,0 +1,13 @@
+{
+  "title": "Drugi Event",
+  "startDate": "{{startDate2}}",
+  "endDate": "{{endDate2}}",
+  "location": {
+    "street": "ul. Druga 20",
+    "city": "Gdańsk",
+    "postalCode": "80-001",
+    "country": "Polska"
+  },
+  "status": "planned",
+  "description": "Opis drugiego eventu"
+}

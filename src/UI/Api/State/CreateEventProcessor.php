@@ -1,0 +1,40 @@
+<?php
+
+namespace App\UI\Api\State;
+
+use ApiPlatform\Metadata\Operation;
+use ApiPlatform\State\ProcessorInterface;
+use App\Domain\Event\DTO\CreateEventInput;
+use App\Domain\Event\Entity\Event;
+use App\Domain\Event\Entity\EventLocation;
+use App\Domain\Event\Repository\EventRepository;
+use App\Domain\Event\ValueObject\EventId;
+use App\Domain\Event\Enum\EventStatus;
+use App\UI\Api\Resource\EventApiResource;
+use Doctrine\ORM\EntityManagerInterface;
+
+final readonly class CreateEventProcessor implements ProcessorInterface
+{
+    public function __construct(private EntityManagerInterface $entityManager)
+    {
+    }
+
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): Event
+    {
+
+        /** @var CreateEventInput $data */
+        $event = new Event(
+            $data->title,
+            $data->startDate,
+            $data->endDate,
+            new EventLocation($data->location->street, $data->location->city, $data->location->postalCode, $data->location->country),
+            EventStatus::tryFrom($data->status),
+            $data->description,
+        );
+
+        $this->entityManager->persist($event);
+        $this->entityManager->flush();
+
+        return $event;
+    }
+}
