@@ -9,7 +9,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
-use App\Domain\Common\UuidTrait;
+use App\Domain\Shared\UuidTrait;
 use App\Domain\Event\DTO\CreateEventInput;
 use App\Domain\Event\Enum\EventStatus;
 use App\Domain\Event\ValueObject\EventId;
