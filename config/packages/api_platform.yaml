@@ -13,3 +13,11 @@ api_platform:
         jsonld: [ 'application/ld+json' ]
         json: [ 'application/json' ]
 #        html: [ 'text/html' ]
+    collection:
+        pagination:
+            enabled: true
+    swagger:
+        api_keys:
+            JWT:
+                name: Authorization
+                type: header

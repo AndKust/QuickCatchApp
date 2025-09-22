@@ -22,3 +22,15 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    App\Domain\User\Repository\UserRepository:
+        arguments:
+            $entityClass: 'App\Domain\User\Entity\User'
+
+    _instanceof:
+        App\Infrastructure\User\OAuth\OAuthAdapterInterface:
+            tags: [ 'oauth.adapter' ]
+
+    App\Infrastructure\User\OAuth\OAuthAdapterFactory:
+        arguments:
+            $adapters: !tagged_iterator oauth.adapter
