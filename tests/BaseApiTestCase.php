@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use ApiPlatform\Symfony\Bundle\Test\ApiTestCase;
+use ApiPlatform\Symfony\Bundle\Test\Client;
+use App\Domain\User\Entity\User;
+use App\Domain\User\ValueObject\UserIdentity;
+use App\Domain\User\Enum\AuthProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Nelmio\Alice\Loader\NativeLoader;
+use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 
 abstract class BaseApiTestCase extends ApiTestCase
 {
@@ -46,6 +51,37 @@ abstract class BaseApiTestCase extends ApiTestCase
         return str_replace(array_keys($data), array_values($data), $jsonContent);
     }
 
+    private function createTestUser(): User
+    {
+        $userIdentity = new UserIdentity(
+            AuthProvider::GOOGLE,
+            'test_user_123',
+        );
+
+        $user = new User(
+            $userIdentity,
+            'test@example.com',
+            'Test',
+            'User'
+        );
+
+        $this->em->persist($user);
+        $this->em->flush();
+
+        return $user;
+    }
+
+    protected function getAuthenticatedClient(): Client
+    {
+        $user = $this->createTestUser();
+
+        $jwtManager = static::getContainer()->get(JWTTokenManagerInterface::class);
+        $token = $jwtManager->create($user);
+
+        return static::createClient([], [
+            'auth_bearer' => $token,
+        ]);
+    }
 
     protected function tearDown(): void
     {

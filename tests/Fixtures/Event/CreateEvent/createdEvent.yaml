@@ -7,6 +7,7 @@ App\Domain\Event\Entity\Event:
       - '@event_location'
       - '<(App\Domain\Event\Enum\EventStatus::PLANNED)>'
       - 'Testowy opis'
+      - '@event_basic_price'
 
 App\Domain\Event\Entity\EventLocation:
   event_location:
@@ -15,3 +16,9 @@ App\Domain\Event\Entity\EventLocation:
       - 'Warszawa'
       - '00-123'
       - 'Polska'
+
+App\Domain\Event\ValueObject\EventBasicPrice:
+  event_basic_price:
+    __construct:
+      - 10000
+      - 'EUR'
