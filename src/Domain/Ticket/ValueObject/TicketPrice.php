@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ticket\ValueObject;
 
+use App\Domain\Event\ValueObject\EventBasicPrice;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Embeddable]
@@ -18,9 +19,9 @@ readonly class TicketPrice
     ) {
     }
 
-    public static function calculate(int $amount, string $currency): TicketPrice
+    public static function calculate(EventBasicPrice $eventBasicPrice): TicketPrice
     {
-        return new self($amount, $currency);
+        return new self($eventBasicPrice->getAmount(), $eventBasicPrice->getCurrency());
     }
 
     public function isEqual(TicketPrice $otherTicketPrice): bool

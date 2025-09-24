@@ -37,7 +37,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 )]
 #[ORM\Entity]
 #[ORM\HasLifecycleCallbacks]
-final class Event
+class Event
 {
     use UuidTrait;
 //    private ArrayCollection $ticketTypes;

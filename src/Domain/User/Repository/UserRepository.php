@@ -9,13 +9,13 @@ use App\Domain\User\Enum\AuthProvider;
 use App\Domain\User\ValueObject\UserIdentity;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 
-class UserRepository extends ServiceEntityRepository
+class UserRepository extends ServiceEntityRepository implements UserRepositoryInterface
 {
     public function findByIdentity(UserIdentity $identity): ?User
     {
         return $this->findOneBy([
             'userIdentity.provider' => $identity->getProvider(),
-            'userIdentity.userId' => $identity->getUserId()
+            'userIdentity.userId' => $identity->getUserId(),
         ]);
     }
 
