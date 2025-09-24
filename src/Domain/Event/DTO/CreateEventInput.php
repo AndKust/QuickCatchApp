@@ -29,4 +29,7 @@ class CreateEventInput
     public string $status;
 
     public string $description;
+
+    #[Assert\Positive]
+    public int $basicPrice;
 }
