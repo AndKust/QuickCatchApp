@@ -85,7 +85,7 @@ class EventTest extends TestCase
 
         $this->assertSame($status, $event->getStatus());
     }
-// skonczylam na poprawianiu testow, nalezy zrobic commit i kontynuowc prace nad ticket
+
     public static function eventStatuses(): \Generator
     {
         foreach (EventStatus::cases() as $status) {
