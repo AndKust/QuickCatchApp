@@ -33,6 +33,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     normalizationContext: ['groups' => ['ticket:read']],
 )]
 #[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
 class Ticket
 {
     use UuidTrait;

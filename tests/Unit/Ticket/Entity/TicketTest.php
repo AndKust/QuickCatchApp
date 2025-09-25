@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit;
+namespace App\Tests\Unit\Ticket\Entity;
 
 use App\Domain\Event\Entity\Event;
 use App\Domain\Event\Entity\EventLocation;
@@ -12,8 +12,8 @@ use App\Domain\Ticket\Entity\Ticket;
 use App\Domain\Ticket\Enum\TicketType;
 use App\Domain\Ticket\ValueObject\TicketPrice;
 use App\Domain\User\Entity\User;
-use App\Domain\User\ValueObject\UserIdentity;
 use App\Domain\User\Enum\AuthProvider;
+use App\Domain\User\ValueObject\UserIdentity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -59,27 +59,39 @@ class TicketTest extends TestCase
     public function testTicketCreation(): void
     {
         $ticket = new Ticket(
-            null,
             $this->event,
             TicketType::NORMAL,
-            TicketPrice::calculate(10000, 'EUR'),
+            TicketPrice::calculate($this->event->getBasicPrice()),
             $this->user
         );
 
         $this->assertSame($this->event, $ticket->getEvent());
         $this->assertSame(TicketType::NORMAL, $ticket->getType());
-        $this->assertTrue($ticket->getTicketPrice()->isEqual(TicketPrice::calculate(10000, 'EUR')));
+        $this->assertEquals($ticket->getTicketPrice()->getAmount(), $this->event->getBasicPrice()->getAmount());
+        $this->assertEquals($ticket->getTicketPrice()->getCurrency(), $this->event->getBasicPrice()->getCurrency());
         $this->assertSame($this->user, $ticket->getUser());
+    }
+
+    public function testTwoTicketPricesComparison(): void
+    {
+        $ticket = new Ticket(
+            $this->event,
+            TicketType::VIP,
+            TicketPrice::calculate($this->event->getBasicPrice()),
+            $this->user
+        );
+
+        $eventBasicPriceForComparison = new EventBasicPrice(30000, 'PLN');
+        $this->assertTrue($ticket->getTicketPrice()->isEqual(TicketPrice::calculate($eventBasicPriceForComparison)));
     }
 
     #[DataProvider('ticketTypes')]
     public function testCreateTicketWithDifferentTypes(TicketType $type): void
     {
         $ticket = new Ticket(
-            null,
             $this->event,
             $type,
-            TicketPrice::calculate(10000, 'EUR'),
+            TicketPrice::calculate($this->event->getBasicPrice()),
             $this->user
         );
 
@@ -89,10 +101,9 @@ class TicketTest extends TestCase
     public function testGetEvent(): void
     {
         $ticket = new Ticket(
-            null,
             $this->event,
             TicketType::VIP,
-            TicketPrice::calculate(10000, 'EUR'),
+            TicketPrice::calculate($this->event->getBasicPrice()),
             $this->user
         );
 
@@ -106,10 +117,9 @@ class TicketTest extends TestCase
     public function testGetUser(): void
     {
         $ticket = new Ticket(
-            null,
             $this->event,
             TicketType::DISCOUNTED_TICKET,
-            TicketPrice::calculate(10000, 'EUR'),
+            TicketPrice::calculate($this->event->getBasicPrice()),
             $this->user
         );
 
