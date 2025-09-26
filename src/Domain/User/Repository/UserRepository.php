@@ -11,6 +11,11 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 
 class UserRepository extends ServiceEntityRepository implements UserRepositoryInterface
 {
+    public function findOneById(int $id): ?User
+    {
+        return $this->findOneBy(['id' => $id]);
+    }
+
     public function findByIdentity(UserIdentity $identity): ?User
     {
         return $this->findOneBy([

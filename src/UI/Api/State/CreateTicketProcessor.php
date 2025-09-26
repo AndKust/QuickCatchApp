@@ -37,9 +37,8 @@ final readonly class CreateTicketProcessor implements ProcessorInterface
         if (!($user instanceof User)) {
             throw new Exception('Cannot get user from token');
         }
-
         $this->commandBus->dispatch(new CreateTicketCommand(
-            $user,
+            $user->getId(),
             $data->eventUuid,
             TicketType::tryFrom($data->ticketType) ?? throw new InvalidTicketTypeException($data->ticketType),
         ));

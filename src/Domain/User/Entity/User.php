@@ -68,6 +68,11 @@ class User implements UserInterface
         return $this->tickets;
     }
 
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
     public function addTicket(Ticket $ticket): void
     {
         if (!$this->tickets->contains($ticket)) {

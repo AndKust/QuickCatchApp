@@ -9,6 +9,7 @@ use App\Domain\User\ValueObject\UserIdentity;
 
 interface UserRepositoryInterface
 {
+    public function findOneById(int $id): ?User;
     public function findByIdentity(UserIdentity $identity): ?User;
     public function findGoogleUsers(): array;
 }

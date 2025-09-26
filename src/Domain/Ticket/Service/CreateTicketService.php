@@ -9,13 +9,15 @@ use App\Domain\Event\Repository\EventRepositoryInterface;
 use App\Domain\Ticket\Entity\Ticket;
 use App\Domain\Ticket\Enum\TicketType;
 use App\Domain\Ticket\ValueObject\TicketPrice;
-use App\Domain\User\Entity\User;
+use App\Domain\User\Repository\UserRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 
 readonly class CreateTicketService
 {
     public function __construct(
         private EventRepositoryInterface $eventRepository,
+        private UserRepositoryInterface $userRepository,
         private EntityManagerInterface $entityManager
     )
     {
@@ -23,9 +25,15 @@ readonly class CreateTicketService
 
     /**
      * @throws EventNotFoundException
+     * @throws UserNotFoundException
      */
-    public function createTicket(User $user, string $eventUuid, TicketType $ticketType): Ticket
+    public function createTicket(int $userId, string $eventUuid, TicketType $ticketType): Ticket
     {
+        $user = $this->userRepository->findOneById($userId);
+        if (!$user) {
+            throw new UserNotFoundException();
+        }
+
         $event = $this->eventRepository->findOneByUuid($eventUuid);
         if (!$event) {
             throw new EventNotFoundException();
