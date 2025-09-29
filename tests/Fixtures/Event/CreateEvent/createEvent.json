@@ -9,5 +9,6 @@
     "country": "Polska"
   },
   "status": "planned",
-  "description": "Testowy opis"
+  "description": "Testowy opis",
+  "basicPrice": 10000
 }

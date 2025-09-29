@@ -57,6 +57,18 @@ services:
     networks:
       - quick_catch_net
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: quick_catch_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: password
+    networks:
+      - quick_catch_net
+
 volumes:
   quick_catch_db_data:
 

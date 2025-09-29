@@ -9,5 +9,6 @@
     "country": "Polska"
   },
   "status": "planned",
-  "description": "Testowy opis pojedynczego eventu"
+  "description": "Testowy opis pojedynczego eventu",
+  "basicPrice": 80000
 }

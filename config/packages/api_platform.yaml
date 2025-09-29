@@ -5,6 +5,7 @@ api_platform:
     enable_swagger_ui: true
     resource_class_directories:
         - '%kernel.project_dir%/src/Domain/Event/Entity'
+        - '%kernel.project_dir%/src/Domain/Ticket/Entity'
     defaults:
         stateless: true
         cache_headers:

@@ -1,0 +1,45 @@
+App\Domain\Event\Entity\Event:
+  first_event:
+    __construct:
+      - 'Pierwszy Event'
+      - '<(new DateTimeImmutable("+1 days"))>'
+      - '<(new DateTimeImmutable("+1 days +2 hours"))>'
+      - '@event_location_1'
+      - '<(App\Domain\Event\Enum\EventStatus::PLANNED)>'
+      - 'Opis pierwszego eventu'
+      - '@event_basic_price_1'
+  second_event:
+    __construct:
+      - 'Drugi Event'
+      - '<(new DateTimeImmutable("+2 days"))>'
+      - '<(new DateTimeImmutable("+2 days +3 hours"))>'
+      - '@event_location_2'
+      - '<(App\Domain\Event\Enum\EventStatus::PLANNED)>'
+      - 'Opis drugiego eventu'
+      - '@event_basic_price_2'
+
+App\Domain\Event\Entity\EventLocation:
+  event_location_1:
+    __construct:
+      - 'ul. Testowa 10'
+      - 'Kraków'
+      - '30-001'
+      - 'Polska'
+
+  event_location_2:
+    __construct:
+      - 'ul. Druga 20'
+      - 'Gdańsk'
+      - '80-001'
+      - 'Polska'
+
+App\Domain\Event\ValueObject\EventBasicPrice:
+  event_basic_price_1:
+    __construct:
+      - 20000
+      - 'EUR'
+
+  event_basic_price_2:
+    __construct:
+      - 50000
+      - 'EUR'

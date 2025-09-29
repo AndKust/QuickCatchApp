@@ -9,13 +9,16 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use App\Domain\Event\ValueObject\EventBasicPrice;
 use App\Domain\Shared\UuidTrait;
 use App\Domain\Event\DTO\CreateEventInput;
 use App\Domain\Event\Enum\EventStatus;
-use App\Domain\Event\ValueObject\EventId;
+use App\Domain\Ticket\Entity\Ticket;
 use App\UI\Api\State\CreateEventProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Money\Money;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
@@ -34,7 +37,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 )]
 #[ORM\Entity]
 #[ORM\HasLifecycleCallbacks]
-final class Event
+class Event
 {
     use UuidTrait;
 //    private ArrayCollection $ticketTypes;
@@ -71,8 +74,14 @@ final class Event
     #[Groups(['event:read'])]
     private readonly ?string $description;
 
+    #[ORM\Embedded(class: EventBasicPrice::class)]
+    #[Groups(['event:read'])]
+    private readonly EventBasicPrice $basicPrice;
 
-    public function __construct($title, $startDate, $endDate, EventLocation $location, EventStatus $status, ?string $description)
+    #[ORM\OneToMany(targetEntity: Ticket::class, mappedBy: 'event')]
+    private Collection $tickets;
+
+    public function __construct($title, $startDate, $endDate, EventLocation $location, EventStatus $status, ?string $description, EventBasicPrice $basicPrice)
     {
         $this->title = $title;
         $this->startDate = $startDate;
@@ -80,6 +89,8 @@ final class Event
         $this->location = $location;
         $this->status = $status;
         $this->description = $description;
+        $this->basicPrice = $basicPrice;
+        $this->tickets = new ArrayCollection();
     }
 
     /**
@@ -118,5 +129,15 @@ final class Event
     public function getDescription(): ?string
     {
         return $this->description;
+    }
+
+    public function getBasicPrice(): EventBasicPrice
+    {
+        return $this->basicPrice;
+    }
+
+    public function getTickets(): Collection
+    {
+        return $this->tickets;
     }
 }

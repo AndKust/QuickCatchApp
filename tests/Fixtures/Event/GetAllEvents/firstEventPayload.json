@@ -9,5 +9,6 @@
     "country": "Polska"
   },
   "status": "planned",
-  "description": "Opis pierwszego eventu"
+  "description": "Opis pierwszego eventu",
+  "basicPrice": 20000
 }
