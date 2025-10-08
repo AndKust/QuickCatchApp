@@ -16,8 +16,8 @@ class EventTest extends BaseApiTestCase
         $client = $this->getAuthenticatedClient();
         $expectedResponse = $this->loadYamlFixture('/Fixtures/Event/CreateEvent/CreatedEvent.yaml');
         $dates = [
-                '{{startDate}}' => (new DateTimeImmutable('+3 days'))->format('c'),
-                '{{endDate}}' => (new DateTimeImmutable('+3 days +5 hours'))->format('c')
+                '{{startDate}}' => new DateTimeImmutable('+3 days')->format('c'),
+                '{{endDate}}' => new DateTimeImmutable('+3 days +5 hours')->format('c')
             ];
         $payload = $this->updateDataInJson($this->loadJsonFixture('/Fixtures/Event/CreateEvent/createEvent.json'), $dates);
 
@@ -61,12 +61,12 @@ class EventTest extends BaseApiTestCase
         $expectedResponse = $this->loadYamlFixture('/Fixtures/Event/GetAllEvents/expectedCreatedEvents.yaml');
 
         $datesFirstEvent = [
-            '{{startDate1}}' => (new DateTimeImmutable('+1 day'))->format('c'),
-            '{{endDate1}}' => (new DateTimeImmutable('+1 day +2 hours'))->format('c')
+            '{{startDate1}}' => new DateTimeImmutable('+1 day')->format('c'),
+            '{{endDate1}}' => new DateTimeImmutable('+1 day +2 hours')->format('c')
         ];
         $datesSecondEvent = [
-            '{{startDate2}}' => (new DateTimeImmutable('+2 days'))->format('c'),
-            '{{endDate2}}' => (new DateTimeImmutable('+2 days +3 hours'))->format('c')
+            '{{startDate2}}' => new DateTimeImmutable('+2 days')->format('c'),
+            '{{endDate2}}' => new DateTimeImmutable('+2 days +3 hours')->format('c')
         ];
 
         $eventFirstPayload = json_decode($this->updateDataInJson($this->loadJsonFixture('/Fixtures/Event/getAllEvents/FirstEventPayload.json'), $datesFirstEvent), true);
@@ -150,8 +150,8 @@ class EventTest extends BaseApiTestCase
         $client = $this->getAuthenticatedClient();
         $expectedResponse = $this->loadYamlFixture('/Fixtures/Event/GetSingleEvent/expectedSingleEvent.yaml');
         $dates = [
-            '{{startDateSingle}}' => (new DateTimeImmutable('+5 days'))->format('c'),
-            '{{endDateSingle}}' => (new DateTimeImmutable('+5 days +3 hours'))->format('c')
+            '{{startDateSingle}}' => new DateTimeImmutable('+5 days')->format('c'),
+            '{{endDateSingle}}' => new DateTimeImmutable('+5 days +3 hours')->format('c')
         ];
         $eventPayload = json_decode($this->updateDataInJson($this->loadJsonFixture('/Fixtures/Event/GetSingleEvent/testEventPayload.json'), $dates), true);
 

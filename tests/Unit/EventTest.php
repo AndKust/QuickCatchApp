@@ -8,6 +8,7 @@ use App\Domain\Event\Entity\Event;
 use App\Domain\Event\Entity\EventLocation;
 use App\Domain\Event\Enum\EventStatus;
 use App\Domain\Event\ValueObject\EventBasicPrice;
+use App\Domain\Ticket\Enum\PricingStrategyType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -37,7 +38,8 @@ class EventTest extends TestCase
             $this->location,
             EventStatus::NEW,
             'Test description',
-            new EventBasicPrice(25000, 'EUR')
+            new EventBasicPrice(25000, 'EUR'),
+            PricingStrategyType::FIXED_PRICE
         );
 
         $this->assertSame('Test Event', $event->getTitle());
@@ -64,7 +66,8 @@ class EventTest extends TestCase
             $this->location,
             EventStatus::NEW,
             null,
-            new EventBasicPrice(30000, 'EUR')
+            new EventBasicPrice(30000, 'EUR'),
+            PricingStrategyType::FIXED_PRICE
         );
 
         $this->assertNull($event->getDescription());
@@ -80,7 +83,8 @@ class EventTest extends TestCase
             $this->location,
             $status,
             'Test description',
-            new EventBasicPrice(50000, 'EUR')
+            new EventBasicPrice(50000, 'EUR'),
+            PricingStrategyType::FIXED_PRICE
         );
 
         $this->assertSame($status, $event->getStatus());

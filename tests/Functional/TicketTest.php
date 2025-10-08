@@ -22,15 +22,15 @@ class TicketTest extends BaseApiTestCase
             'json' => json_decode($payload)
         ]);
 
-        $this->assertEmpty($response->getContent());
-        $this->assertResponseStatusCodeSame(204);
+        $this->assertJsonEquals('{}', $response->getContent());
+        $this->assertResponseStatusCodeSame(202);
     }
 
     private function prepareEvent(Client $client): string
     {
         $dates = [
-            '{{startDate}}' => (new DateTimeImmutable('+3 days'))->format('c'),
-            '{{endDate}}' => (new DateTimeImmutable('+3 days +5 hours'))->format('c')
+            '{{startDate}}' => new DateTimeImmutable('+3 days')->format('c'),
+            '{{endDate}}' => new DateTimeImmutable('+3 days +5 hours')->format('c')
         ];
         $payload = $this->updateDataInJson($this->loadJsonFixture('/Fixtures/Event/CreateEvent/createEvent.json'), $dates);
 

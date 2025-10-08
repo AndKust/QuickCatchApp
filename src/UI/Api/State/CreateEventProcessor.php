@@ -9,6 +9,7 @@ use App\Domain\Event\Entity\Event;
 use App\Domain\Event\Entity\EventLocation;
 use App\Domain\Event\ValueObject\EventBasicPrice;
 use App\Domain\Event\Enum\EventStatus;
+use App\Domain\Ticket\Enum\PricingStrategyType;
 use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class CreateEventProcessor implements ProcessorInterface
@@ -28,7 +29,8 @@ final readonly class CreateEventProcessor implements ProcessorInterface
             new EventLocation($data->location->street, $data->location->city, $data->location->postalCode, $data->location->country),
             EventStatus::tryFrom($data->status),
             $data->description,
-            new EventBasicPrice($data->basicPrice, 'EUR')
+            new EventBasicPrice($data->basicPrice, 'EUR'),
+            PricingStrategyType::tryFrom($data->calculationStrategy)
         );
 
         $this->entityManager->persist($event);

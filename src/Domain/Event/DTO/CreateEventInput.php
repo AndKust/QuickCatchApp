@@ -32,4 +32,7 @@ class CreateEventInput
 
     #[Assert\Positive]
     public int $basicPrice;
+
+    #[Assert\NotBlank(message: 'Calculation strategy is required.')]
+    public string $calculationStrategy;
 }

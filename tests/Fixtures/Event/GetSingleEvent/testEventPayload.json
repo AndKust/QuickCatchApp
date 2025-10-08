@@ -10,5 +10,6 @@
   },
   "status": "planned",
   "description": "Testowy opis pojedynczego eventu",
-  "basicPrice": 80000
+  "basicPrice": 80000,
+  "calculationStrategy": "fixed_price"
 }

@@ -10,5 +10,6 @@
   },
   "status": "planned",
   "description": "Opis pierwszego eventu",
-  "basicPrice": 20000
+  "basicPrice": 20000,
+  "calculationStrategy": "fixed_price"
 }
