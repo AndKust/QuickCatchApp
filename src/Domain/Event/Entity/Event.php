@@ -31,17 +31,15 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriTemplate: '/events',
             input: CreateEventInput::class,
             processor: CreateEventProcessor::class
-        )
+        ),
     ],
     normalizationContext: ['groups' => ['event:read']],
-//    denormalizationContext: ['groups' => ['event:write']]
 )]
 #[ORM\Entity]
 #[ORM\HasLifecycleCallbacks]
 class Event
 {
     use UuidTrait;
-//    private ArrayCollection $ticketTypes;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -50,53 +48,44 @@ class Event
     #[Groups(['event:read'])]
     private ?int $id;
 
-    #[ORM\Column(type: 'string', length: 100)]
-//    #[Groups(['event:read', 'event:write'])]
-    #[Groups(['event:read'])]
-    private readonly string $title;
-
-    #[ORM\Column(type: 'datetime_immutable')]
-    #[Groups(['event:read'])]
-    private readonly \DateTimeImmutable $startDate;
-
-    #[ORM\Column(type: 'datetime_immutable')]
-    #[Groups(['event:read'])]
-    private readonly \DateTimeImmutable $endDate;
-
-    #[ORM\Embedded(class: EventLocation::class)]
-    #[Groups(['event:read'])]
-    private readonly EventLocation $location;
-
-    #[ORM\Column(enumType: EventStatus::class)]
-    #[Groups(['event:read'])]
-    private readonly EventStatus $status;
-
-    #[ORM\Column(type: 'text', nullable: true)]
-    #[Groups(['event:read'])]
-    private readonly ?string $description;
-
-    #[ORM\Embedded(class: EventBasicPrice::class)]
-    #[Groups(['event:read'])]
-    private readonly EventBasicPrice $basicPrice;
-
-    #[ORM\Column(nullable: false, enumType: PricingStrategyType::class)]
-    #[Groups(['event:read'])]
-    private readonly PricingStrategyType $calculationStrategy;
-
     #[ORM\OneToMany(targetEntity: Ticket::class, mappedBy: 'event')]
     private Collection $tickets;
 
-    public function __construct($title, $startDate, $endDate, EventLocation $location, EventStatus $status, ?string $description, EventBasicPrice $basicPrice, PricingStrategyType $calculationStrategy)
-    {
-        $this->title = $title;
-        $this->startDate = $startDate;
-        $this->endDate = $endDate;
-        $this->location = $location;
-        $this->status = $status;
-        $this->description = $description;
-        $this->basicPrice = $basicPrice;
+    public function __construct(
+        #[ORM\Column(type: 'string', length: 100)]
+//    #[Groups(['event:read', 'event:write'])]
+        #[Groups(['event:read'])]
+        private readonly string $title,
+
+        #[ORM\Column(type: 'datetime_immutable')]
+        #[Groups(['event:read'])]
+        private readonly \DateTimeImmutable $startDate,
+
+        #[ORM\Column(type: 'datetime_immutable')]
+        #[Groups(['event:read'])]
+        private readonly \DateTimeImmutable $endDate,
+
+        #[ORM\Embedded(class: EventLocation::class)]
+        #[Groups(['event:read'])]
+        private readonly EventLocation $location,
+
+        #[ORM\Column(enumType: EventStatus::class)]
+        #[Groups(['event:read'])]
+        private readonly EventStatus $status,
+
+        #[ORM\Column(type: 'text', nullable: true)]
+        #[Groups(['event:read'])]
+        private readonly ?string $description,
+
+        #[ORM\Embedded(class: EventBasicPrice::class)]
+        #[Groups(['event:read'])]
+        private readonly EventBasicPrice $basicPrice,
+
+        #[ORM\Column(nullable: false, enumType: PricingStrategyType::class)]
+        #[Groups(['event:read'])]
+        private readonly PricingStrategyType $calculationStrategy
+    ) {
         $this->tickets = new ArrayCollection();
-        $this->calculationStrategy = $calculationStrategy;
     }
 
     /**
