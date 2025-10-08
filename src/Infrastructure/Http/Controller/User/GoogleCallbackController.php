@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\UI\Http\Controller\User;
+namespace App\Infrastructure\Http\Controller\User;
 
 use App\Application\User\Command\CreateUserCommand;
 use App\Application\User\Query\GetUserDataFromProviderQuery;

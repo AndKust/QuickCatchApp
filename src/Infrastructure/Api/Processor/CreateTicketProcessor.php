@@ -1,6 +1,6 @@
 <?php
 
-namespace App\UI\Api\State;
+namespace App\Infrastructure\Api\Processor;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
