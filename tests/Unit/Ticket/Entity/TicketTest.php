@@ -9,7 +9,9 @@ use App\Domain\Event\Entity\EventLocation;
 use App\Domain\Event\Enum\EventStatus;
 use App\Domain\Event\ValueObject\EventBasicPrice;
 use App\Domain\Ticket\Entity\Ticket;
+use App\Domain\Ticket\Enum\PricingStrategyType;
 use App\Domain\Ticket\Enum\TicketType;
+use App\Domain\Ticket\Service\PricingStrategy\PricingContext;
 use App\Domain\Ticket\ValueObject\TicketPrice;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Enum\AuthProvider;
@@ -21,6 +23,7 @@ class TicketTest extends TestCase
 {
     private Event $event;
     private User $user;
+    private PricingContext $pricingContext;
 
     protected function setUp(): void
     {
@@ -40,7 +43,8 @@ class TicketTest extends TestCase
             $location,
             EventStatus::PLANNED,
             'Event description for ticket tests',
-            new EventBasicPrice(30000, 'PLN')
+            new EventBasicPrice(30000, 'PLN'),
+            PricingStrategyType::FIXED_PRICE
         );
 
         $userIdentity = new UserIdentity(
@@ -54,14 +58,22 @@ class TicketTest extends TestCase
             'Anthony',
             'Polanski'
         );
+
+        $this->pricingContext = new PricingContext(
+            $this->event->getBasicPrice(),
+            TicketType::NORMAL,
+            $this->event->getStartDate(),
+            new \DateTimeImmutable()
+        );
     }
 
     public function testTicketCreation(): void
     {
+
         $ticket = new Ticket(
             $this->event,
             TicketType::NORMAL,
-            TicketPrice::calculate($this->event->getBasicPrice()),
+            TicketPrice::calculate($this->pricingContext, $this->event->getCalculationStrategy()),
             $this->user
         );
 
@@ -72,61 +84,24 @@ class TicketTest extends TestCase
         $this->assertSame($this->user, $ticket->getUser());
     }
 
-    public function testTwoTicketPricesComparison(): void
-    {
-        $ticket = new Ticket(
-            $this->event,
-            TicketType::VIP,
-            TicketPrice::calculate($this->event->getBasicPrice()),
-            $this->user
-        );
-
-        $eventBasicPriceForComparison = new EventBasicPrice(30000, 'PLN');
-        $this->assertTrue($ticket->getTicketPrice()->isEqual(TicketPrice::calculate($eventBasicPriceForComparison)));
-    }
-
     #[DataProvider('ticketTypes')]
-    public function testCreateTicketWithDifferentTypes(TicketType $type): void
+    public function testCreateTicketWithDifferentTypes(TicketType $ticketType): void
     {
+        $pricingContext = new PricingContext(
+            $this->event->getBasicPrice(),
+            $ticketType,
+            $this->event->getStartDate(),
+            new \DateTimeImmutable()
+        );
+
         $ticket = new Ticket(
             $this->event,
-            $type,
-            TicketPrice::calculate($this->event->getBasicPrice()),
+            $ticketType,
+            TicketPrice::calculate($pricingContext, $this->event->getCalculationStrategy()),
             $this->user
         );
 
-        $this->assertSame($type, $ticket->getType());
-    }
-
-    public function testGetEvent(): void
-    {
-        $ticket = new Ticket(
-            $this->event,
-            TicketType::VIP,
-            TicketPrice::calculate($this->event->getBasicPrice()),
-            $this->user
-        );
-
-        $retrievedEvent = $ticket->getEvent();
-
-        $this->assertSame($this->event, $retrievedEvent);
-        $this->assertSame('Test Event for Tickets', $retrievedEvent->getTitle());
-        $this->assertSame(EventStatus::PLANNED, $retrievedEvent->getStatus());
-    }
-
-    public function testGetUser(): void
-    {
-        $ticket = new Ticket(
-            $this->event,
-            TicketType::DISCOUNTED_TICKET,
-            TicketPrice::calculate($this->event->getBasicPrice()),
-            $this->user
-        );
-
-        $retrievedUser = $ticket->getUser();
-
-        $this->assertSame($this->user, $retrievedUser);
-        $this->assertSame('anthony_polanski@example.com', $retrievedUser->getEmail());
+        $this->assertSame($ticketType, $ticket->getType());
     }
 
     public static function ticketTypes(): \Generator

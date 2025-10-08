@@ -8,6 +8,7 @@ App\Domain\Event\Entity\Event:
       - '<(App\Domain\Event\Enum\EventStatus::PLANNED)>'
       - 'Testowy opis pojedynczego eventu'
       - '@event_basic_price'
+      - '<(App\Domain\Ticket\Enum\PricingStrategyType::FIXED_PRICE)>'
 
 App\Domain\Event\Entity\EventLocation:
   expected_event_location:

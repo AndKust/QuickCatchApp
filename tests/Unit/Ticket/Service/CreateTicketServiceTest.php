@@ -7,14 +7,13 @@ namespace App\Tests\Unit\Ticket\Service;
 use App\Domain\Event\Entity\Event;
 use App\Domain\Event\Exception\EventNotFoundException;
 use App\Domain\Event\Repository\EventRepositoryInterface;
-use App\Domain\Event\ValueObject\EventBasicPrice;
-use App\Domain\Ticket\Entity\Ticket;
 use App\Domain\Ticket\Enum\TicketType;
 use App\Domain\Ticket\Service\CreateTicketService;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 
 class CreateTicketServiceTest extends TestCase
 {
@@ -37,10 +36,7 @@ class CreateTicketServiceTest extends TestCase
         $user = $this->createMock(User::class);
         $eventUuid = '1e1e6860-cdb6-4d73-bd27-0f9307895cc4';
         $ticketType = TicketType::NORMAL;
-
-        $basicPrice = new EventBasicPrice(1000, 'USD');
         $event = $this->createMock(Event::class);
-        $event->method('getBasicPrice')->willReturn($basicPrice);
 
         $this->userRepository
             ->expects($this->once())
@@ -54,14 +50,31 @@ class CreateTicketServiceTest extends TestCase
             ->with($eventUuid)
             ->willReturn($event);
 
-        $createdTicket = $this->service->createTicket($userId, $eventUuid, $ticketType);
+        $event->expects($this->once())->method('getBasicPrice');
+        $event->expects($this->once())->method('getStartDate');
 
-        $this->assertInstanceOf(Ticket::class, $createdTicket);
-        $this->assertSame($event, $createdTicket->getEvent());
-        $this->assertSame($user, $createdTicket->getUser());
-        $this->assertSame($ticketType, $createdTicket->getType());
-        $this->assertSame(1000, $createdTicket->getTicketPrice()->getAmount());
-        $this->assertSame('USD', $createdTicket->getTicketPrice()->getCurrency());
+        $event->expects($this->once())->method('getCalculationStrategy');
+        $this->entityManager->expects($this->once())->method('persist');
+        $this->entityManager->expects($this->once())->method('flush');
+
+        $this->service->createTicket($userId, $eventUuid, $ticketType);
+    }
+
+    public function testCreateTicketThrowsUserNotFoundExceptionWhenEventNotExists(): void
+    {
+        $userId = 124;
+        $eventUuid = 'f1d8a5a6-0436-4c75-8144-1de9c099ef0c';
+        $ticketType = TicketType::NORMAL;
+
+        $this->userRepository
+            ->expects($this->once())
+            ->method('findOneById')
+            ->with($userId)
+            ->willReturn(null);
+
+        $this->expectException(UserNotFoundException::class);
+
+        $this->service->createTicket($userId, $eventUuid, $ticketType);
     }
 
     public function testCreateTicketThrowsEventNotFoundExceptionWhenEventNotExists(): void

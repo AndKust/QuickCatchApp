@@ -8,6 +8,7 @@ App\Domain\Event\Entity\Event:
       - '<(App\Domain\Event\Enum\EventStatus::PLANNED)>'
       - 'Opis pierwszego eventu'
       - '@event_basic_price_1'
+      - '<(App\Domain\Ticket\Enum\PricingStrategyType::FIXED_PRICE)>'
   second_event:
     __construct:
       - 'Drugi Event'
@@ -17,6 +18,7 @@ App\Domain\Event\Entity\Event:
       - '<(App\Domain\Event\Enum\EventStatus::PLANNED)>'
       - 'Opis drugiego eventu'
       - '@event_basic_price_2'
+      - '<(App\Domain\Ticket\Enum\PricingStrategyType::FIXED_PRICE)>'
 
 App\Domain\Event\Entity\EventLocation:
   event_location_1:

@@ -10,5 +10,6 @@
   },
   "status": "planned",
   "description": "Testowy opis",
-  "basicPrice": 10000
+  "basicPrice": 10000,
+  "calculationStrategy": "fixed_price"
 }
