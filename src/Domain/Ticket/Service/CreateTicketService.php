@@ -8,6 +8,7 @@ use App\Domain\Event\Exception\EventNotFoundException;
 use App\Domain\Event\Repository\EventRepositoryInterface;
 use App\Domain\Ticket\Entity\Ticket;
 use App\Domain\Ticket\Enum\TicketType;
+use App\Domain\Ticket\Service\PricingStrategy\PricingContext;
 use App\Domain\Ticket\ValueObject\TicketPrice;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
@@ -39,10 +40,17 @@ readonly class CreateTicketService
             throw new EventNotFoundException();
         };
 
+        $pricingContext = new PricingContext(
+            $event->getBasicPrice(),
+            $ticketType,
+            $event->getStartDate(),
+            new \DateTimeImmutable()
+        );
+
         $ticket = new Ticket(
             event: $event,
             type: $ticketType,
-            ticketPrice: TicketPrice::calculate($event->getBasicPrice()),
+            ticketPrice: TicketPrice::calculate($pricingContext, $event->getCalculationStrategy()),
             user: $user
         );
 

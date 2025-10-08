@@ -14,11 +14,12 @@ use App\Domain\Shared\UuidTrait;
 use App\Domain\Event\DTO\CreateEventInput;
 use App\Domain\Event\Enum\EventStatus;
 use App\Domain\Ticket\Entity\Ticket;
+use App\Domain\Ticket\Enum\PricingStrategyType;
+use App\Domain\Ticket\Service\PricingStrategy\PricingStrategyInterface;
 use App\UI\Api\State\CreateEventProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Money\Money;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
@@ -78,10 +79,14 @@ class Event
     #[Groups(['event:read'])]
     private readonly EventBasicPrice $basicPrice;
 
+    #[ORM\Column(nullable: false, enumType: PricingStrategyType::class)]
+    #[Groups(['event:read'])]
+    private readonly PricingStrategyType $calculationStrategy;
+
     #[ORM\OneToMany(targetEntity: Ticket::class, mappedBy: 'event')]
     private Collection $tickets;
 
-    public function __construct($title, $startDate, $endDate, EventLocation $location, EventStatus $status, ?string $description, EventBasicPrice $basicPrice)
+    public function __construct($title, $startDate, $endDate, EventLocation $location, EventStatus $status, ?string $description, EventBasicPrice $basicPrice, PricingStrategyType $calculationStrategy)
     {
         $this->title = $title;
         $this->startDate = $startDate;
@@ -91,6 +96,7 @@ class Event
         $this->description = $description;
         $this->basicPrice = $basicPrice;
         $this->tickets = new ArrayCollection();
+        $this->calculationStrategy = $calculationStrategy;
     }
 
     /**
@@ -134,6 +140,11 @@ class Event
     public function getBasicPrice(): EventBasicPrice
     {
         return $this->basicPrice;
+    }
+
+    public function getCalculationStrategy(): PricingStrategyInterface
+    {
+        return $this->calculationStrategy->getStrategy();
     }
 
     public function getTickets(): Collection

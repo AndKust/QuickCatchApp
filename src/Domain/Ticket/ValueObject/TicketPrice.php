@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Ticket\ValueObject;
 
-use App\Domain\Event\ValueObject\EventBasicPrice;
+use App\Domain\Ticket\Service\PricingStrategy\PricingContext;
+use App\Domain\Ticket\Service\PricingStrategy\PricingStrategyInterface;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Embeddable]
@@ -15,13 +16,13 @@ readonly class TicketPrice
         private int $amount,
 
         #[ORM\Column(type: 'string', length: 3)]
-        private string $currency
+        private string $currency,
     ) {
     }
 
-    public static function calculate(EventBasicPrice $eventBasicPrice): TicketPrice
+    public static function calculate(PricingContext $pricingContext, PricingStrategyInterface $strategy): TicketPrice
     {
-        return new self($eventBasicPrice->getAmount(), $eventBasicPrice->getCurrency());
+        return $strategy->calculatePrice($pricingContext);
     }
 
     public function isEqual(TicketPrice $otherTicketPrice): bool
@@ -37,5 +38,18 @@ readonly class TicketPrice
     public function getCurrency(): string
     {
         return $this->currency;
+    }
+
+    public static function multiply(TicketPrice $ticketPrice, float $factor): self
+    {
+        return new self(
+            (int) round($ticketPrice->getAmount() * $factor),
+            $ticketPrice->getCurrency()
+        );
+    }
+
+    public static function create(int $amount, string $currency): TicketPrice
+    {
+        return new self($amount, $currency);
     }
 }
