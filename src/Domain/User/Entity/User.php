@@ -10,6 +10,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
 class User implements UserInterface
@@ -33,6 +34,7 @@ class User implements UserInterface
         #[ORM\Id]
         #[ORM\GeneratedValue]
         #[ORM\Column(type: 'integer')]
+        #[Groups(['ticket:read'])]
         private ?int $id = null
     ) {
         $this->tickets = new ArrayCollection();

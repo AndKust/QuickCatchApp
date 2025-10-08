@@ -7,15 +7,18 @@ namespace App\Domain\Ticket\ValueObject;
 use App\Domain\Ticket\Service\PricingStrategy\PricingContext;
 use App\Domain\Ticket\Service\PricingStrategy\PricingStrategyInterface;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Embeddable]
 readonly class TicketPrice
 {
     private function __construct(
         #[ORM\Column(type: 'integer')]
+        #[Groups(['ticket:read'])]
         private int $amount,
 
         #[ORM\Column(type: 'string', length: 3)]
+        #[Groups(['ticket:read'])]
         private string $currency,
     ) {
     }
