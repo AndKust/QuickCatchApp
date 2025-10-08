@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace App\UI\Http\Controller\User;
+namespace App\Infrastructure\Http\Controller\User;
 
 use App\Application\User\Command\CreateUserCommand;
-use App\Application\User\Query\GetUserQuery;
 use App\Application\User\Query\GetUserDataFromProviderQuery;
+use App\Application\User\Query\GetUserQuery;
 use App\Domain\User\Enum\AuthProvider;
 use App\Domain\User\ValueObject\OAuthUserData;
 use App\Domain\User\ValueObject\UserIdentity;
-use App\Shared\Infrastructure\MessageBus\CommandBus;
-use App\Shared\Infrastructure\QueryBus\QueryBus;
+use App\Infrastructure\Messenger\MessageBus\CommandBus;
+use App\Infrastructure\Messenger\QueryBus\QueryBus;
+use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
-use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\Routing\Annotation\Route;
 
 #[AsController]
 class GoogleCallbackController extends AbstractController

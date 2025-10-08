@@ -1,17 +1,17 @@
 <?php
 
-namespace App\UI\Api\State;
+namespace App\Infrastructure\Api\Processor;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Application\Ticket\Command\CreateTicketCommand;
-use App\Domain\Event\Exception\CannotGetUserFromTokenException;
 use App\Domain\Event\Exception\EventNotFoundException;
 use App\Domain\Event\Repository\EventRepository;
 use App\Domain\Ticket\Enum\TicketType;
 use App\Domain\Ticket\Exception\InvalidTicketTypeException;
 use App\Domain\User\Entity\User;
-use App\Shared\Infrastructure\MessageBus\CommandBus;
+use App\Domain\User\Exception\CannotGetUserFromTokenException;
+use App\Infrastructure\Messenger\MessageBus\CommandBus;
 use Exception;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;

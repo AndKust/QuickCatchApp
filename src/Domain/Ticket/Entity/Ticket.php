@@ -10,12 +10,12 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Domain\Event\Entity\Event;
-use App\Domain\Shared\UuidTrait;
 use App\Domain\Ticket\DTO\CreateTicketInput;
 use App\Domain\Ticket\Enum\TicketType;
 use App\Domain\Ticket\ValueObject\TicketPrice;
 use App\Domain\User\Entity\User;
-use App\UI\Api\State\CreateTicketProcessor;
+use App\Infrastructure\Api\Processor\CreateTicketProcessor;
+use App\Infrastructure\Doctrine\Trait\UuidTrait;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
