@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Event\Exception;
+namespace App\Domain\User\Exception;
 
 final class CannotGetUserFromTokenException extends \Exception
 {
