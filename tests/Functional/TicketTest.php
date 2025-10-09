@@ -77,13 +77,16 @@ class TicketTest extends BaseApiTestCase
             '{{endDate}}' => new DateTimeImmutable('+3 days +5 hours')->format('c')
         ];
         $payload = $this->updateDataInJson($this->loadJsonFixture('/Fixtures/Event/CreateEvent/createEvent.json'), $dates);
+        $payloadArray = json_decode($payload, true);
 
-        $eventResponse = $client->request('POST', '/api/events', [
-            'json' => json_decode($payload)
+        $client->request('POST', '/api/events', [
+            'json' => $payloadArray
         ]);
 
-        $data = $eventResponse->toArray();
+        $allEventsResponse = $client->request('GET', '/api/events');
+        $allEvents = $allEventsResponse->toArray();
+        $event = $allEvents['member'][0];
 
-        return $data['uuid'];
+        return $event['uuid'];
     }
 }
