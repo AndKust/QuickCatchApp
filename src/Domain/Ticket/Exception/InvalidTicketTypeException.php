@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Ticket\Exception;
 
-final class InvalidTicketTypeException extends \Exception
+final class InvalidTicketTypeException extends \DomainException
 {
-    public function __construct(string $ticketType)
+    public static function invalidTicketType(string $ticketType): self
     {
-        parent::__construct(
-            sprintf("Ticket type equal to = '%s' is not supported", $ticketType)
-        );
+        return new self(sprintf("Ticket type equal to = '%s' is not supported", $ticketType));
     }
 }

@@ -13,7 +13,7 @@ trait UuidTrait
 {
     #[ORM\Column(type: 'uuid', unique: true)]
     #[ApiProperty(identifier: true)]
-    #[Groups(['event:read'])]
+    #[Groups(['event:read', 'ticket:read'])]
     private string $uuid;
 
     #[ORM\PrePersist]

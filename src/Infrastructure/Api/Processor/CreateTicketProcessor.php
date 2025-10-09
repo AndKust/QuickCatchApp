@@ -10,7 +10,6 @@ use App\Domain\Event\Repository\EventRepository;
 use App\Domain\Ticket\Enum\TicketType;
 use App\Domain\Ticket\Exception\InvalidTicketTypeException;
 use App\Domain\User\Entity\User;
-use App\Domain\User\Exception\CannotGetUserFromTokenException;
 use App\Infrastructure\Messenger\MessageBus\CommandBus;
 use Exception;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -35,24 +34,39 @@ final readonly class CreateTicketProcessor implements ProcessorInterface
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
     {
-        $token = $this->tokenStorage->getToken();
-        $user = $token?->getUser();
+        try {
+            $token = $this->tokenStorage->getToken();
+            /** @var User $user */
+            $user = $token?->getUser();
 
-        if (!($user instanceof User)) {
-            throw new CannotGetUserFromTokenException();
+            $event = $this->eventRepository->findOneByUuid($data->eventUuid);
+            if (!$event) {
+                throw EventNotFoundException::withUuid($data->eventUuid);
+            }
+
+            $ticketType = TicketType::tryFrom($data->ticketType) ?? throw InvalidTicketTypeException::invalidTicketType($data->ticketType);
+
+            $this->commandBus->dispatch(
+                new CreateTicketCommand(
+                    $user->getId(),
+                    $data->eventUuid,
+                    $ticketType,
+                )
+            );
+
+            return new JsonResponse(null, Response::HTTP_ACCEPTED);
+
+        } catch (EventNotFoundException $exception) {
+            return new JsonResponse(
+                ['error' => $exception->getMessage()],
+                Response::HTTP_NOT_FOUND
+            );
+        } catch (InvalidTicketTypeException $exception)
+        {
+            return new JsonResponse(
+                ['error' => $exception->getMessage()],
+                Response::HTTP_BAD_REQUEST
+            );
         }
-
-        $event = $this->eventRepository->findOneByUuid($data->eventUuid);
-        if (!$event) {
-            throw EventNotFoundException::withUuid($data->eventUuid);
-        };
-
-        $this->commandBus->dispatch(new CreateTicketCommand(
-            $user->getId(),
-            $data->eventUuid,
-            TicketType::tryFrom($data->ticketType) ?? throw new InvalidTicketTypeException($data->ticketType),
-        ));
-
-        return new JsonResponse(null, Response::HTTP_ACCEPTED);
     }
 }
