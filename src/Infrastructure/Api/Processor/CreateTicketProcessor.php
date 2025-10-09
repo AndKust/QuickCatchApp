@@ -44,7 +44,7 @@ final readonly class CreateTicketProcessor implements ProcessorInterface
 
         $event = $this->eventRepository->findOneByUuid($data->eventUuid);
         if (!$event) {
-            throw new EventNotFoundException();
+            throw EventNotFoundException::withUuid($data->eventUuid);
         };
 
         $this->commandBus->dispatch(new CreateTicketCommand(

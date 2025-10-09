@@ -41,7 +41,7 @@ class TicketPriceCalculatorServiceTest extends TestCase
 
         $event->method('getBasicPrice')->willReturn($basicPrice);
         $event->method('getStartDate')->willReturn(new \DateTimeImmutable('2025-10-15'));
-        $event->method('getCalculationStrategy')->willReturn($this->pricingStrategy);
+        $event->method('getPricingStrategy')->willReturn($this->pricingStrategy);
 
         $prices = $this->ticketPriceCalculatorService->calculatePricesForEvent($eventUuid);
 

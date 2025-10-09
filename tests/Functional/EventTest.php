@@ -27,7 +27,6 @@ class EventTest extends BaseApiTestCase
 
         $data = $response->toArray();
         $this->assertResponseStatusCodeSame(201);
-        $this->assertArrayHasKey('id', $data);
         $this->assertArrayHasKey('@id', $data);
         $this->assertArrayHasKey('@type', $data);
 
@@ -88,7 +87,6 @@ class EventTest extends BaseApiTestCase
         $this->assertResponseStatusCodeSame(200);
 
         $data = $response->toArray();
-
         $this->assertArrayHasKey('@context', $data);
         $this->assertArrayHasKey('@id', $data);
         $this->assertArrayHasKey('@type', $data);
@@ -101,7 +99,6 @@ class EventTest extends BaseApiTestCase
         /** @var Event $expectedFirstEvent */
         $expectedFirstEvent = $expectedResponse['first_event'];
         $firstEvent = $data['member'][0];
-        $this->assertArrayHasKey('id', $firstEvent);
         $this->assertArrayHasKey('@id', $firstEvent);
         $this->assertArrayHasKey('@type', $firstEvent);
         $this->assertEquals('Event', $firstEvent['@type']);
@@ -125,7 +122,6 @@ class EventTest extends BaseApiTestCase
         /** @var Event $expectedSecondEvent */
         $expectedSecondEvent = $expectedResponse['second_event'];
         $secondEvent = $data['member'][1];
-        $this->assertArrayHasKey('id', $secondEvent);
         $this->assertArrayHasKey('@id', $secondEvent);
         $this->assertArrayHasKey('@type', $secondEvent);
         $this->assertEquals('Event', $secondEvent['@type']);
@@ -167,7 +163,6 @@ class EventTest extends BaseApiTestCase
 
         $data = $response->toArray();
 
-        $this->assertArrayHasKey('id', $data);
         $this->assertArrayHasKey('@id', $data);
         $this->assertArrayHasKey('@type', $data);
         $this->assertEquals('Event', $data['@type']);

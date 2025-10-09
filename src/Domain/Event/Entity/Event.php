@@ -11,6 +11,8 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Domain\Event\DTO\CreateEventInput;
 use App\Domain\Event\Enum\EventStatus;
+use App\Domain\Event\Exception\EventException;
+use App\Domain\Event\Exception\InvalidEventDateException;
 use App\Domain\Event\ValueObject\EventBasicPrice;
 use App\Domain\Event\ValueObject\EventLocation;
 use App\Domain\Ticket\Entity\Ticket;
@@ -46,7 +48,6 @@ class Event
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
     #[ApiProperty(identifier: false)]
-    #[Groups(['event:read'])]
     private ?int $id;
 
     #[ORM\OneToMany(targetEntity: Ticket::class, mappedBy: 'event')]
@@ -54,7 +55,6 @@ class Event
 
     public function __construct(
         #[ORM\Column(type: 'string', length: 100)]
-//    #[Groups(['event:read', 'event:write'])]
         #[Groups(['event:read'])]
         private readonly string $title,
 
@@ -84,8 +84,11 @@ class Event
 
         #[ORM\Column(nullable: false, enumType: PricingStrategyType::class)]
         #[Groups(['event:read'])]
-        private readonly PricingStrategyType $calculationStrategy
+        private readonly PricingStrategyType $pricingStrategyType
     ) {
+        $this->validateTitle($title);
+        $this->validateDescription($description);
+        $this->validateEndDateIsAfterStartDate($startDate, $endDate);
         $this->tickets = new ArrayCollection();
     }
 
@@ -132,13 +135,53 @@ class Event
         return $this->basicPrice;
     }
 
-    public function getCalculationStrategy(): PricingStrategyInterface
+    public function getPricingStrategy(): PricingStrategyInterface
     {
-        return $this->calculationStrategy->getStrategy();
+        return $this->pricingStrategyType->getStrategy();
+    }
+
+    public function getPricingStrategyType(): PricingStrategyType
+    {
+        return $this->pricingStrategyType;
     }
 
     public function getTickets(): Collection
     {
         return $this->tickets;
+    }
+
+    private function validateTitle(string $title): void
+    {
+        $length = mb_strlen(trim($title));
+
+        if ($length === 0) {
+            throw EventException::titleCannotBeEmpty();
+        }
+
+        if ($length > 100) {
+            throw EventException::titleMaximumLength();
+        }
+    }
+
+    private function validateDescription(?string $description): void
+    {
+        if ($description === null) {
+            return;
+        }
+
+        $length = mb_strlen($description);
+
+        if ($length > 65535) {
+            throw EventException::descriptionMaximumLength();
+        }
+    }
+
+    private function validateEndDateIsAfterStartDate(
+        \DateTimeImmutable $startDate,
+        \DateTimeImmutable $endDate
+    ): void {
+        if ($endDate <= $startDate) {
+            throw InvalidEventDateException::endDateBeforeStartDate();
+        }
     }
 }

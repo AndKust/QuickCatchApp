@@ -20,7 +20,6 @@ final readonly class CreateEventProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): Event
     {
-
         /** @var CreateEventInput $data */
         $event = new Event(
             $data->title,

@@ -37,7 +37,7 @@ readonly class CreateTicketService
 
         $event = $this->eventRepository->findOneByUuid($eventUuid);
         if (!$event) {
-            throw new EventNotFoundException();
+            throw EventNotFoundException::withUuid($eventUuid);
         };
 
         $pricingContext = new PricingContext(
@@ -50,7 +50,7 @@ readonly class CreateTicketService
         $ticket = new Ticket(
             event: $event,
             type: $ticketType,
-            ticketPrice: TicketPrice::calculate($pricingContext, $event->getCalculationStrategy()),
+            ticketPrice: TicketPrice::calculate($pricingContext, $event->getPricingStrategy()),
             user: $user
         );
 

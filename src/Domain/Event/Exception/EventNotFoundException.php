@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Event\Exception;
 
-final class EventNotFoundException extends \Exception
+final class EventNotFoundException extends \DomainException
 {
-    protected $message = 'Event not found';
+    public static function withUuid(string $uuid): self
+    {
+        return new self(sprintf('Event with UUID "%s" not found.', $uuid));
+    }
 }

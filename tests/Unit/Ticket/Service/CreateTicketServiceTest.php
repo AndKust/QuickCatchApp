@@ -53,7 +53,7 @@ class CreateTicketServiceTest extends TestCase
         $event->expects($this->once())->method('getBasicPrice');
         $event->expects($this->once())->method('getStartDate');
 
-        $event->expects($this->once())->method('getCalculationStrategy');
+        $event->expects($this->once())->method('getPricingStrategy');
         $this->entityManager->expects($this->once())->method('persist');
         $this->entityManager->expects($this->once())->method('flush');
 
