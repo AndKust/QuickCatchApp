@@ -14,7 +14,6 @@ class EventTest extends BaseApiTestCase
     public function testCreateAndRetrieveEvent(): void
     {
         $client = $this->getAuthenticatedClient();
-        $expectedResponse = $this->loadYamlFixture('/Fixtures/Event/CreateEvent/CreatedEvent.yaml');
         $dates = [
                 '{{startDate}}' => new DateTimeImmutable('+3 days')->format('c'),
                 '{{endDate}}' => new DateTimeImmutable('+3 days +5 hours')->format('c')
@@ -25,31 +24,8 @@ class EventTest extends BaseApiTestCase
             'json' => json_decode($payload)
         ]);
 
-        $data = $response->toArray();
         $this->assertResponseStatusCodeSame(201);
-        $this->assertArrayHasKey('@id', $data);
-        $this->assertArrayHasKey('@type', $data);
-
-        $expectedResponseObject = $expectedResponse['event'];
-        $expectedResponseArray = [
-            'title' => $expectedResponseObject->getTitle(),
-            'startDate' => $expectedResponseObject->getStartDate()->format('c'),
-            'endDate' => $expectedResponseObject->getEndDate()->format('c'),
-            'status' => $expectedResponseObject->getStatus()->value,
-            'description' => $expectedResponseObject->getDescription(),
-            'location' => [
-                'street' => $expectedResponseObject->getLocation()->getStreet(),
-                'city' => $expectedResponseObject->getLocation()->getCity(),
-                'postalCode' => $expectedResponseObject->getLocation()->getPostalCode(),
-                'country' => $expectedResponseObject->getLocation()->getCountry()
-            ],
-            'basicPrice' => [
-                'amount' => $expectedResponseObject->getBasicPrice()->getAmount(),
-                'currency' => $expectedResponseObject->getBasicPrice()->getCurrency()
-            ]
-        ];
-        
-        $this->assertJsonContains($expectedResponseArray);
+        $this->assertJsonEquals('{}', $response->getContent());
     }
 
     public function testGetAllEvents(): void
@@ -71,17 +47,11 @@ class EventTest extends BaseApiTestCase
         $eventFirstPayload = json_decode($this->updateDataInJson($this->loadJsonFixture('/Fixtures/Event/getAllEvents/FirstEventPayload.json'), $datesFirstEvent), true);
         $eventSecondPayload = json_decode($this->updateDataInJson($this->loadJsonFixture('/Fixtures/Event/getAllEvents/SecondEventPayload.json'), $datesSecondEvent), true);
 
-        $firstEventResponse = $client->request('POST', '/api/events', ['json' => $eventFirstPayload]);
+        $client->request('POST', '/api/events', ['json' => $eventFirstPayload]);
         $this->assertResponseStatusCodeSame(201);
-        $createdFirstEvent = $firstEventResponse->toArray();
-        $this->assertArrayHasKey('uuid', $createdFirstEvent);
-        $firstEventUuid = $createdFirstEvent['uuid'];
 
-        $secondEventResponse = $client->request('POST', '/api/events', ['json' => $eventSecondPayload]);
+        $client->request('POST', '/api/events', ['json' => $eventSecondPayload]);
         $this->assertResponseStatusCodeSame(201);
-        $createdSecondEvent = $secondEventResponse->toArray();
-        $this->assertArrayHasKey('uuid', $createdSecondEvent);
-        $secondEventUuid = $createdSecondEvent['uuid'];
 
         $response = $client->request('GET', '/api/events');
         $this->assertResponseStatusCodeSame(200);
@@ -117,7 +87,6 @@ class EventTest extends BaseApiTestCase
         $this->assertEquals($expectedFirstEvent->getLocation()->getCity(), $firstEventLocation['city']);
         $this->assertEquals($expectedFirstEvent->getLocation()->getPostalCode(), $firstEventLocation['postalCode']);
         $this->assertEquals($expectedFirstEvent->getLocation()->getCountry(), $firstEventLocation['country']);
-        $this->assertEquals($firstEventUuid, $firstEvent['uuid']);
 
         /** @var Event $expectedSecondEvent */
         $expectedSecondEvent = $expectedResponse['second_event'];
@@ -139,7 +108,6 @@ class EventTest extends BaseApiTestCase
         $this->assertEquals($expectedSecondEvent->getLocation()->getCity(), $secondEventLocation['city']);
         $this->assertEquals($expectedSecondEvent->getLocation()->getPostalCode(), $secondEventLocation['postalCode']);
         $this->assertEquals($expectedSecondEvent->getLocation()->getCountry(), $secondEventLocation['country']);
-        $this->assertEquals($secondEventUuid, $secondEvent['uuid']);
     }
     public function testGetSingleEvent(): void
     {
@@ -151,12 +119,13 @@ class EventTest extends BaseApiTestCase
         ];
         $eventPayload = json_decode($this->updateDataInJson($this->loadJsonFixture('/Fixtures/Event/GetSingleEvent/testEventPayload.json'), $dates), true);
 
-        $response = $client->request('POST', '/api/events', ['json' => $eventPayload]);
+        $client->request('POST', '/api/events', ['json' => $eventPayload]);
         $this->assertResponseStatusCodeSame(201);
 
-        $createdEvent = $response->toArray();
-        $this->assertArrayHasKey('uuid', $createdEvent);
-        $eventUuid = $createdEvent['uuid'];
+        $allEventsResponse = $client->request('GET', '/api/events');
+        $allEvents = $allEventsResponse->toArray();
+        $event = $allEvents['member'][0];
+        $eventUuid = $event['uuid'];
 
         $response = $client->request('GET', '/api/events/' . $eventUuid);
         $this->assertResponseStatusCodeSame(200);
@@ -186,5 +155,43 @@ class EventTest extends BaseApiTestCase
         $this->assertEquals($expectedEventObject->getLocation()->getCountry(), $location['country']);
 
         $this->assertEquals($eventUuid, $data['uuid']);
+    }
+
+    public function testCreateEventReturnsBadRequestWhenEventStatusIsInvalid(): void
+    {
+        $client = $this->getAuthenticatedClient();
+        $dates = [
+            '{{startDate}}' => new DateTimeImmutable('+3 days')->format('c'),
+            '{{endDate}}' => new DateTimeImmutable('+3 days +5 hours')->format('c')
+        ];
+        $payload = $this->updateDataInJson($this->loadJsonFixture('/Fixtures/Event/CreateEvent/invalidStatus.json'), $dates);
+
+        $client->request('POST', '/api/events', [
+            'json' => json_decode($payload)
+        ]);
+
+        $this->assertResponseStatusCodeSame(400);
+        $this->assertJsonContains([
+            'error' => "Event status equal to = 'invalid_status' is not supported"
+        ]);
+    }
+
+    public function testCreateEventReturnsBadRequestWhenPricingStrategyIsInvalid(): void
+    {
+        $client = $this->getAuthenticatedClient();
+        $dates = [
+            '{{startDate}}' => new DateTimeImmutable('+3 days')->format('c'),
+            '{{endDate}}' => new DateTimeImmutable('+3 days +5 hours')->format('c')
+        ];
+        $payload = $this->updateDataInJson($this->loadJsonFixture('/Fixtures/Event/CreateEvent/invalidPricingStrategy.json'), $dates);
+
+        $client->request('POST', '/api/events', [
+            'json' => json_decode($payload)
+        ]);
+
+        $this->assertResponseStatusCodeSame(400);
+        $this->assertJsonContains([
+            'error' => "Pricing strategy equal to = 'invalid_strategy' is not supported"
+        ]);
     }
 }
