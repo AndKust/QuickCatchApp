@@ -3,7 +3,6 @@
 namespace App\Domain\Event\DTO;
 
 use Symfony\Component\Validator\Constraints as Assert;
-use App\Domain\Event\Enum\EventStatus;
 
 class EventLocationInput
 {

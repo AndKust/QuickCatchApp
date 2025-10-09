@@ -73,7 +73,7 @@ class TicketTest extends TestCase
         $ticket = new Ticket(
             $this->event,
             TicketType::NORMAL,
-            TicketPrice::calculate($this->pricingContext, $this->event->getCalculationStrategy()),
+            TicketPrice::calculate($this->pricingContext, $this->event->getPricingStrategy()),
             $this->user
         );
 
@@ -97,7 +97,7 @@ class TicketTest extends TestCase
         $ticket = new Ticket(
             $this->event,
             $ticketType,
-            TicketPrice::calculate($pricingContext, $this->event->getCalculationStrategy()),
+            TicketPrice::calculate($pricingContext, $this->event->getPricingStrategy()),
             $this->user
         );
 

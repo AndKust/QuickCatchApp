@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Event\ValueObject;
 
+use App\Domain\Event\Exception\EventLocationException;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -41,58 +42,6 @@ final readonly class EventLocation
         $this->validateCountry($country);
     }
 
-    private function validateStreet(string $street): void
-    {
-        $length = mb_strlen(trim($street));
-        if ($length < self::MIN_STREET_LENGTH) {
-            throw new \InvalidArgumentException(
-                sprintf('Street must be at least %d characters.', self::MIN_STREET_LENGTH)
-            );
-        }
-        if ($length > self::MAX_STREET_LENGTH) {
-            throw new \InvalidArgumentException(
-                sprintf('Street cannot be longer than %d characters.', self::MAX_STREET_LENGTH)
-            );
-        }
-    }
-
-    private function validateCity(string $city): void
-    {
-        $length = mb_strlen(trim($city));
-        if ($length < self::MIN_CITY_LENGTH) {
-            throw new \InvalidArgumentException(
-                sprintf('City must be at least %d characters.', self::MIN_CITY_LENGTH)
-            );
-        }
-        if ($length > self::MAX_CITY_LENGTH) {
-            throw new \InvalidArgumentException(
-                sprintf('City cannot be longer than %d characters.', self::MAX_CITY_LENGTH)
-            );
-        }
-    }
-
-    private function validatePostalCode(string $postalCode): void
-    {
-        if (!preg_match(self::POSTAL_CODE_PATTERN, $postalCode)) {
-            throw new \InvalidArgumentException('Postal code must be in format XX-XXX.');
-        }
-    }
-
-    private function validateCountry(string $country): void
-    {
-        $length = mb_strlen(trim($country));
-        if ($length < self::MIN_COUNTRY_LENGTH) {
-            throw new \InvalidArgumentException(
-                sprintf('Country must be at least %d characters.', self::MIN_COUNTRY_LENGTH)
-            );
-        }
-        if ($length > self::MAX_COUNTRY_LENGTH) {
-            throw new \InvalidArgumentException(
-                sprintf('Country cannot be longer than %d characters.', self::MAX_COUNTRY_LENGTH)
-            );
-        }
-    }
-
     public function getStreet(): string
     {
         return $this->street;
@@ -111,5 +60,45 @@ final readonly class EventLocation
     public function getCountry(): string
     {
         return $this->country;
+    }
+
+    private function validateStreet(string $street): void
+    {
+        $length = mb_strlen(trim($street));
+        if ($length < self::MIN_STREET_LENGTH) {
+            throw EventLocationException::streetMustHasMinimumLong(self::MIN_STREET_LENGTH);
+        }
+        if ($length > self::MAX_STREET_LENGTH) {
+            throw EventLocationException::streetMustHasMaximumLong(self::MAX_STREET_LENGTH);
+        }
+    }
+
+    private function validateCity(string $city): void
+    {
+        $length = mb_strlen(trim($city));
+        if ($length < self::MIN_CITY_LENGTH) {
+            throw EventLocationException::cityMustHasMinimumLong(self::MIN_CITY_LENGTH);
+        }
+        if ($length > self::MAX_CITY_LENGTH) {
+            throw EventLocationException::cityMustHasMaximumLong(self::MAX_CITY_LENGTH);
+        }
+    }
+
+    private function validatePostalCode(string $postalCode): void
+    {
+        if (!preg_match(self::POSTAL_CODE_PATTERN, $postalCode)) {
+            throw EventLocationException::invalidPostalCodeFormat();
+        }
+    }
+
+    private function validateCountry(string $country): void
+    {
+        $length = mb_strlen(trim($country));
+        if ($length < self::MIN_COUNTRY_LENGTH) {
+            throw EventLocationException::countryMustHasMinimumLong(self::MIN_COUNTRY_LENGTH);
+        }
+        if ($length > self::MAX_COUNTRY_LENGTH) {
+            throw EventLocationException::countryMustHasMaximumLong(self::MAX_COUNTRY_LENGTH);
+        }
     }
 }

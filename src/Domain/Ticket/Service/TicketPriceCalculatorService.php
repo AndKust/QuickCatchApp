@@ -22,7 +22,7 @@ readonly class TicketPriceCalculatorService
         $prices = [];
         foreach (TicketType::cases() as $ticketType) {
             $context = new PricingContext($event->getBasicPrice(), $ticketType, $event->getStartDate(), new \DateTimeImmutable());
-            $prices[$ticketType->value] = TicketPrice::calculate($context, $event->getCalculationStrategy());
+            $prices[$ticketType->value] = TicketPrice::calculate($context, $event->getPricingStrategy());
         }
 
         return $prices;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Event\ValueObject;
 
+use App\Domain\Event\Exception\EventBasicPriceException;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -19,6 +20,7 @@ readonly class EventBasicPrice
         #[Groups(['event:read'])]
         private string $currency
     ) {
+        $this->validateAmount($amount);
     }
 
     public function getAmount(): int
@@ -29,5 +31,12 @@ readonly class EventBasicPrice
     public function getCurrency(): string
     {
         return $this->currency;
+    }
+
+    private function validateAmount(int $amount): void
+    {
+        if ($amount <= 0) {
+            throw EventBasicPriceException::amountMustBePositive();
+        }
     }
 }
