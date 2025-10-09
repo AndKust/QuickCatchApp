@@ -10,7 +10,7 @@ App\Domain\Event\Entity\Event:
       - '@event_basic_price'
       - '<(App\Domain\Ticket\Enum\PricingStrategyType::FIXED_PRICE)>'
 
-App\Domain\Event\Entity\EventLocation:
+App\Domain\Event\ValueObject\EventLocation:
   expected_event_location:
     __construct:
       - 'ul. Pojedyncza 15'

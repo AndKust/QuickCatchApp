@@ -1,6 +1,18 @@
 # Quick Catch App
 
-##### Quick Catch App is an application for generating tickets for events.
+##### Quick Catch App is an application for generating tickets for events. 🎫
+
+## 🚀 Tech Stack
+
+- **PHP 8.4**
+- **Symfony 7.x**
+- **Doctrine ORM**
+- **API Platform**
+- **Symfony Messenger** (CQRS + Async processing)
+- **MySQL**
+- **Docker**
+- **PHPUnit** for testing
+- **OAuth 2.0** (Google authentication)
 
 **How to build app:** \
 In command line (for example warp), run: \
@@ -17,10 +29,9 @@ In command line run: \
 or if you need to see logs: \
 ``php bin/console messenger:consume create_ticket -vv``
 
+The application is still under development, if you have any question - feel free to ask :) - use GitHub Issues.
 
+🦁 **© 2025 A.Kustra. All rights reserved.**
 
-The application is still under development, if you have any question - feel free to ask :)
-
-
-
-
+This is a **hobby project**. Feel free to look around and get inspired,
+but please don't use the code without asking first. Thanks! 🙂

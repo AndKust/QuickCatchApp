@@ -6,9 +6,9 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Domain\Event\DTO\CreateEventInput;
 use App\Domain\Event\Entity\Event;
-use App\Domain\Event\Entity\EventLocation;
 use App\Domain\Event\Enum\EventStatus;
 use App\Domain\Event\ValueObject\EventBasicPrice;
+use App\Domain\Event\ValueObject\EventLocation;
 use App\Domain\Ticket\Enum\PricingStrategyType;
 use Doctrine\ORM\EntityManagerInterface;
 
