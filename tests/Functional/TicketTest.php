@@ -26,6 +26,50 @@ class TicketTest extends BaseApiTestCase
         $this->assertResponseStatusCodeSame(202);
     }
 
+    public function testCreateTicketReturnsNotFoundWhenEventDoesNotExist(): void
+    {
+        $client = $this->getAuthenticatedClient();
+        $nonExistentEventUuid = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+
+        $payloadData = [
+            '{{eventUuid}}' => $nonExistentEventUuid
+        ];
+
+        $payload = $this->updateDataInJson($this->loadJsonFixture('/Fixtures/Ticket/CreateTicket/createTicket.json'), $payloadData);
+
+        $client->request('POST', '/api/ticket', [
+            'json' => json_decode($payload)
+        ]);
+
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertJsonContains([
+            'error' => sprintf('Event with UUID "%s" not found.', $nonExistentEventUuid)
+        ]);
+    }
+
+    public function testCreateTicketReturnsBadRequestWhenTicketTypeIsInvalid(): void
+    {
+        $client = $this->getAuthenticatedClient();
+        $eventUuid = $this->prepareEvent($client);
+        $invalidTicketType = 'invalid_type';
+
+        $payloadData = [
+            '{{eventUuid}}' => $eventUuid,
+            '{{invalidType}}' => $invalidTicketType,
+        ];
+
+        $payload = $this->updateDataInJson($this->loadJsonFixture('/Fixtures/Ticket/CreateTicket/invalidTicketType.json'), $payloadData);
+
+        $client->request('POST', '/api/ticket', [
+            'json' => json_decode($payload)
+        ]);
+
+        $this->assertResponseStatusCodeSame(400);
+        $this->assertJsonContains([
+            'error' => sprintf("Ticket type equal to = '%s' is not supported", $invalidTicketType)
+        ]);
+    }
+
     private function prepareEvent(Client $client): string
     {
         $dates = [

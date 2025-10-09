@@ -42,7 +42,6 @@ class Ticket
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
     #[ApiProperty(identifier: false)]
-    #[Groups(['ticket:read'])]
     private readonly ?int $id;
 
     public function __construct(
