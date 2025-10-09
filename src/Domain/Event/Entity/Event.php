@@ -12,6 +12,7 @@ use ApiPlatform\Metadata\Post;
 use App\Domain\Event\DTO\CreateEventInput;
 use App\Domain\Event\Enum\EventStatus;
 use App\Domain\Event\ValueObject\EventBasicPrice;
+use App\Domain\Event\ValueObject\EventLocation;
 use App\Domain\Ticket\Entity\Ticket;
 use App\Domain\Ticket\Enum\PricingStrategyType;
 use App\Domain\Ticket\Service\PricingStrategy\PricingStrategyInterface;
