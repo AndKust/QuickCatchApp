@@ -32,18 +32,14 @@ class GoogleCallbackController extends AbstractController
         try {
             $code = $request->query->get('code');
             if (!$code) {
-                $error = $request->query->get('error');
-                $errorDescription = $request->query->get('error_description');
 
                 $this->logger->error('OAuth authorization failed', [
-                    'error' => $error,
-                    'error_description' => $errorDescription,
-                    'query_params' => $request->query->all(),
+                    'error_description' => 'The request does not contain an authorization code'
                 ]);
 
                 return $this->json([
                     'success' => false,
-                    'error' => 'Authorization code not received: '.($errorDescription ?: $error),
+                    'error' => 'The request does not contain an authorization code',
                 ], Response::HTTP_BAD_REQUEST);
             }
 

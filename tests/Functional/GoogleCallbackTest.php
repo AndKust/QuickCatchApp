@@ -119,7 +119,7 @@ class GoogleCallbackTest extends BaseApiTestCase
         $this->assertArrayHasKey('success', $data);
         $this->assertFalse($data['success']);
         $this->assertArrayHasKey('error', $data);
-        $this->assertStringContainsString('Authorization code not received', $data['error']);
+        $this->assertStringContainsString('The request does not contain an authorization code', $data['error']);
     }
 
     public function testGoogleCallbackReturnsInternalServerError(): void
