@@ -4,15 +4,8 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Http\Controller\User;
 
-use App\Application\User\Command\CreateUserCommand;
-use App\Application\User\Query\GetUserDataFromProviderQuery;
-use App\Application\User\Query\GetUserQuery;
-use App\Domain\User\Enum\AuthProvider;
-use App\Domain\User\ValueObject\OAuthUserData;
-use App\Domain\User\ValueObject\UserIdentity;
-use App\Infrastructure\Messenger\MessageBus\CommandBus;
+use App\Application\User\Query\GetUserTokenQuery;
 use App\Infrastructure\Messenger\QueryBus\QueryBus;
-use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,9 +18,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class GoogleCallbackController extends AbstractController
 {
     public function __construct(
-        private readonly CommandBus $commandBus,
         private readonly QueryBus $queryBus,
-        private readonly JWTTokenManagerInterface $jwtManager,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -56,17 +47,7 @@ class GoogleCallbackController extends AbstractController
                 ], Response::HTTP_BAD_REQUEST);
             }
 
-            /** @var OAuthUserData $userData */
-            $userData = $this->queryBus->query(new GetUserDataFromProviderQuery(AuthProvider::GOOGLE, $code));
-            $user = $this->queryBus->query(new GetUserQuery($userData)) ?? $this->commandBus->dispatch(
-                new CreateUserCommand(UserIdentity::fromGoogle($userData->providerId), $userData)
-            );
-
-            if (!$user) {
-                $user = $this->queryBus->query(new GetUserQuery($userData));
-            }
-
-            $token = $this->jwtManager->create($user);
+            $token = $this->queryBus->query(new GetUserTokenQuery($code));
 
             return $this->json([
                 'success' => true,

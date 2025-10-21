@@ -23,7 +23,7 @@ readonly class CreateUserService
     public function createNewUser(UserIdentity $userIdentity, OAuthUserData $userData): User
     {
         $strategy = $this->strategyProvider->getStrategy($userData->provider);
-        $user = $strategy->createUser($userIdentity, $userData->email, $userData->firstName);
+        $user = $strategy->createUser($userIdentity, $userData->email);
 
         $this->entityManager->persist($user);
 

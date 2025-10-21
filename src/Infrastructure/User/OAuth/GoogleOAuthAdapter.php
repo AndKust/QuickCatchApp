@@ -26,8 +26,6 @@ readonly class GoogleOAuthAdapter implements OAuthAdapterInterface
         return new OAuthUserData(
             providerId: $googleUser->getId(),
             email: $googleUser->getEmail(),
-            firstName: $googleUser->getFirstName(),
-            lastName: $googleUser->getLastName() ?? '',
             provider: AuthProvider::GOOGLE
         );
     }

@@ -25,12 +25,6 @@ class User implements UserInterface
         #[ORM\Column(type: 'string', length: 80, unique: true)]
         private readonly string $email,
 
-        #[ORM\Column(type: 'string', length: 80)]
-        private readonly string $firstName,
-
-        #[ORM\Column(type: 'string', length: 80)]
-        private readonly string $lastName,
-
         #[ORM\Id]
         #[ORM\GeneratedValue]
         #[ORM\Column(type: 'integer')]
@@ -81,9 +75,4 @@ class User implements UserInterface
             $this->tickets->add($ticket);
         }
     }
-
-//    public function removeTicket(Ticket $ticket): void
-//    {
-//        $this->tickets->removeElement($ticket);
-//    }
 }

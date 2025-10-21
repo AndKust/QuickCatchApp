@@ -22,14 +22,4 @@ final class InvalidOAuthUserDataException extends \Exception
     {
         return new self("Invalid email format '{$email}' for {$provider->value} authentication");
     }
-
-    public static function emptyFirstName(AuthProvider $provider): self
-    {
-        return new self("First name cannot be empty for {$provider->value} authentication");
-    }
-
-//    public static function emptyLastName(AuthProvider $provider): self
-//    {
-//        return new self("Last name cannot be empty for {$provider->value} authentication");
-//    }
 }
