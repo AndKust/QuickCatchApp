@@ -61,8 +61,6 @@ abstract class BaseApiTestCase extends ApiTestCase
         $user = new User(
             $userIdentity,
             'test@example.com',
-            'Test',
-            'User'
         );
 
         $this->em->persist($user);
