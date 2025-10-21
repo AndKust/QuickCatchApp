@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Http\Controller\User;
 
-use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
+use App\Application\User\Query\GetGoogleAuthUrlQuery;
+use App\Infrastructure\Messenger\QueryBus\QueryBus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -14,7 +15,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class GetAuthProvidersController extends AbstractController
 {
     public function __construct(
-        private readonly ClientRegistry $clientRegistry
+        private readonly QueryBus $queryBus,
     ) {}
 
     #[Route(
@@ -24,20 +25,13 @@ class GetAuthProvidersController extends AbstractController
     )]
     public function __invoke(): JsonResponse
     {
-        $googleClient = $this->clientRegistry->getClient('google');
-
-        $authUrl = $googleClient->getOAuth2Provider()->getAuthorizationUrl([
-            'scope' => ['openid', 'profile', 'email']
-        ]);
-
         return new JsonResponse([
             'providers' => [
                 'google' => [
                     'name' => 'Google',
-                    'auth_url' => $authUrl,
+                    'auth_url' =>  $this->queryBus->query(new GetGoogleAuthUrlQuery()),
                     'callback_url' => $this->generateUrl('api_google_callback'),
                 ]
-
             ]
         ]);
     }

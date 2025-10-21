@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Application\User\Query;
 
-use App\Domain\User\ValueObject\OAuthUserData;
-
-readonly class GetUserQuery
+readonly class GetGoogleAuthUrlQuery
 {
     public function __construct(
-        public OAuthUserData $userData,
     ) {}
 }

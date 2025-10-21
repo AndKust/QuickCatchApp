@@ -31,7 +31,6 @@ or if you need to see logs: \
 
 The application is still under development, if you have any question - feel free to ask :) - use GitHub Issues.
 
-🦁 **© 2025 A.Kustra. All rights reserved.**
-
-This is a **hobby project**. Feel free to look around and get inspired,
-but please don't use the code without asking first. Thanks! 🙂
+\
+\
+This is a **hobby project** 🙂 🦁

@@ -10,6 +10,6 @@ use App\Domain\User\ValueObject\UserIdentity;
 
 interface UserFactoryStrategyInterface
 {
-    public function createUser(UserIdentity $userIdentity, string $email, string $firstName): User;
+    public function createUser(UserIdentity $userIdentity, string $email): User;
     public function supports(AuthProvider $provider): bool;
 }

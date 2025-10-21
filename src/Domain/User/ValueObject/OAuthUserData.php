@@ -15,8 +15,6 @@ readonly class OAuthUserData
     public function __construct(
         public string $providerId,
         public string $email,
-        public string $firstName,
-        public string $lastName,
         public AuthProvider $provider
     )
     {
@@ -39,13 +37,5 @@ readonly class OAuthUserData
         if (!filter_var($this->email, FILTER_VALIDATE_EMAIL)) {
             throw InvalidOAuthUserDataException::invalidEmail($this->email, $this->provider);
         }
-
-        if (empty($this->firstName)) {
-            throw InvalidOAuthUserDataException::emptyFirstName($this->provider);
-        }
-
-//        if (empty($this->lastName)) {
-//            throw InvalidOAuthUserDataException::emptyLastName($this->provider);
-//        }
     }
 }

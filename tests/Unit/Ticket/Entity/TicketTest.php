@@ -55,8 +55,6 @@ class TicketTest extends TestCase
         $this->user = new User(
             $userIdentity,
             'anthony_polanski@example.com',
-            'Anthony',
-            'Polanski'
         );
 
         $this->pricingContext = new PricingContext(

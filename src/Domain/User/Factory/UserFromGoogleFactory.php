@@ -10,9 +10,9 @@ use App\Domain\User\ValueObject\UserIdentity;
 
 final readonly class UserFromGoogleFactory implements UserFactoryStrategyInterface
 {
-    public function createUser(UserIdentity $userIdentity, string $email, string $firstName): User
+    public function createUser(UserIdentity $userIdentity, string $email): User
     {
-        return new User($userIdentity, $email, $firstName, 'LastNameExample');
+        return new User($userIdentity, $email);
     }
 
     public function supports(AuthProvider $provider): bool
